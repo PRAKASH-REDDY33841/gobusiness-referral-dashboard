@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
+import { API_BASE, isDemoMode, mockSignIn } from '../data/mockApi';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -20,8 +21,19 @@ const Login = () => {
     e.preventDefault();
     setErrorMessage('');
 
+    if (isDemoMode) {
+      const result = mockSignIn(email, password);
+      if (result.ok) {
+        Cookies.set('jwt_token', result.data.token);
+        navigate('/', { replace: true });
+      } else {
+        setErrorMessage(result.message);
+      }
+      return;
+    }
+
     try {
-      const response = await fetch('https://v9fes04dwf.execute-api.eu-north-1.amazonaws.com/api/auth/signin', {
+      const response = await fetch(`${API_BASE}/api/auth/signin`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -50,6 +62,11 @@ const Login = () => {
         <div className="auth-header">
           <h1 className="auth-logo">Go Business</h1>
           <p className="auth-subtitle">Sign in to open your referral dashboard.</p>
+          {isDemoMode && (
+            <p style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: '#94a3b8' }}>
+              Demo mode: enter any email and password to explore.
+            </p>
+          )}
         </div>
 
         {errorMessage && (

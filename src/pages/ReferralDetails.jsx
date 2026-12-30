@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { API_BASE, isDemoMode, mockGetReferrals } from '../data/mockApi';
 
 const ReferralDetails = () => {
   const { id } = useParams();
@@ -23,7 +24,17 @@ const ReferralDetails = () => {
       }
 
       try {
-        const response = await fetch(`https://v9fes04dwf.execute-api.eu-north-1.amazonaws.com/api/referrals?id=${id}`, {
+        if (isDemoMode) {
+          const { data: match } = mockGetReferrals({ id });
+          if (match) {
+            setReferral(match);
+          } else {
+            setError(true);
+          }
+          return;
+        }
+
+        const response = await fetch(`${API_BASE}/api/referrals?id=${id}`, {
           headers: {
             'Authorization': `Bearer ${token}`,
           },

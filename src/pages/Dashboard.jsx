@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { API_BASE, isDemoMode, mockGetReferrals } from '../data/mockApi';
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -39,13 +40,22 @@ const Dashboard = () => {
     }
 
     try {
+      if (isDemoMode) {
+        const { data: dataObj } = mockGetReferrals({ search: searchVal, sort: sortVal });
+        setMetrics(dataObj.metrics || []);
+        setServiceSummary(dataObj.serviceSummary || null);
+        setReferralShare(dataObj.referral || { link: '', code: '' });
+        setReferralsList(dataObj.referrals || []);
+        return;
+      }
+
       // Build query params
       const params = new URLSearchParams();
       if (searchVal) params.append('search', searchVal);
       if (sortVal) params.append('sort', sortVal);
       
       const queryString = params.toString() ? `?${params.toString()}` : '';
-      const url = `https://v9fes04dwf.execute-api.eu-north-1.amazonaws.com/api/referrals${queryString}`;
+      const url = `${API_BASE}/api/referrals${queryString}`;
 
       const response = await fetch(url, {
         headers: {
